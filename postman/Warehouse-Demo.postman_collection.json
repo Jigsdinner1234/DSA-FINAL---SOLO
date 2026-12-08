@@ -1,0 +1,484 @@
+{
+  "info": {
+    "_postman_id": "a67eb0cf-3894-4d58-a21e-7dc1b83fa0a9",
+    "name": "Warehouse Inventory & Order Priority Demo",
+    "description": "Run requests in order to create demo data, verify product sorting, and demonstrate BST priority traversal.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "postman": ".\\postman\\Warehouse-Demo.postman_collection.json"
+    
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create demo customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Customer created', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('customerId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Warehouse Demo Customer\",\n  \"email\": \"demo-{{$timestamp}}@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/customers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Create low-price product (captures ID)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Product created', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('productOneId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Mouse\",\n  \"price\": 12.5,\n  \"stock\": 18\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Create mid-price product (captures ID)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Product created', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('productTwoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Keyboard\",\n  \"price\": 35.0,\n  \"stock\": 8\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Create high-price product (captures ID)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Product created', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('productThreeId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Monitor\",\n  \"price\": 145.0,\n  \"stock\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Create priority-3 order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order created', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": {{customerId}},\n  \"priorityLevel\": 3,\n  \"items\": [{ \"productId\": {{productOneId}}, \"quantity\": 1 }]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Create priority-9 order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order created', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": {{customerId}},\n  \"priorityLevel\": 9,\n  \"items\": [{ \"productId\": {{productTwoId}}, \"quantity\": 1 }]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Create priority-6 order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order created', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": {{customerId}},\n  \"priorityLevel\": 6,\n  \"items\": [{ \"productId\": {{productThreeId}}, \"quantity\": 1 }]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Verify product sort by price (manual insertion sort)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Price sort returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const products = pm.response.json();",
+              "pm.test('Products are ascending by price', function () {",
+              "  pm.expect(products.length).to.be.above(0);",
+              "  for (let i = 1; i < products.length; i++) pm.expect(products[i - 1].price).to.be.at.most(products[i].price);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/products/sorted?by=price",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "sorted"
+          ],
+          "query": [
+            {
+              "key": "by",
+              "value": "price"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Verify product sort by stock (manual insertion sort)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Stock sort returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const products = pm.response.json();",
+              "pm.test('Products are ascending by stock', function () {",
+              "  pm.expect(products.length).to.be.above(0);",
+              "  for (let i = 1; i < products.length; i++) pm.expect(products[i - 1].stock).to.be.at.most(products[i].stock);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/products/sorted?by=stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "sorted"
+          ],
+          "query": [
+            {
+              "key": "by",
+              "value": "stock"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Verify BST inorder (ascending priorities)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('BST traversal returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const orders = pm.response.json();",
+              "pm.test('BST inorder priorities are ascending', function () {",
+              "  pm.expect(orders.length).to.be.above(0);",
+              "  for (let i = 1; i < orders.length; i++) pm.expect(orders[i - 1].priorityLevel).to.be.at.most(orders[i].priorityLevel);",
+              "});",
+              "pm.collectionVariables.set('inorderPriorities', JSON.stringify(orders.map(function (order) { return order.priorityLevel; })));",
+              "console.log('BST inorder priorities:', orders.map(function (order) { return order.priorityLevel; }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/orders/priority/inorder",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders",
+            "priority",
+            "inorder"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Verify highest priority (rightmost BST node)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Highest priority returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const highest = pm.response.json();",
+              "const priorities = JSON.parse(pm.collectionVariables.get('inorderPriorities') || '[]');",
+              "pm.test('Highest matches final inorder entry', function () { pm.expect(highest.priorityLevel).to.eql(priorities[priorities.length - 1]); });",
+              "console.log('Highest priority order:', highest);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/orders/priority/highest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders",
+            "priority",
+            "highest"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Verify lowest priority (leftmost BST node)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lowest priority returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const lowest = pm.response.json();",
+              "const priorities = JSON.parse(pm.collectionVariables.get('inorderPriorities') || '[]');",
+              "pm.test('Lowest matches first inorder entry', function () { pm.expect(lowest.priorityLevel).to.eql(priorities[0]); });",
+              "console.log('Lowest priority order:', lowest);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/orders/priority/lowest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders",
+            "priority",
+            "lowest"
+          ]
+        }
+      }
+    }
+  ]
+}
